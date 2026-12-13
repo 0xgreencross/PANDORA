@@ -50,7 +50,7 @@ h1,h2{font-weight:400;color:var(--p);text-transform:uppercase}
 .pv.none{display:flex;align-items:center;justify-content:center;color:var(--d);text-align:center;
  background-image:repeating-linear-gradient(0deg,transparent 0 3px,color-mix(in srgb,var(--p) 14%,var(--g)) 3px 4px),repeating-linear-gradient(90deg,transparent 0 3px,color-mix(in srgb,var(--p) 14%,var(--g)) 3px 4px)}
 .card h2{margin-top:var(--rh)/2;font-size:22px}
-.f{display:grid;grid-template-columns:9ch 1fr}
+.f{display:grid;grid-template-columns:11ch 1fr}
 .f span:first-child{color:var(--d)}.f span:first-child::after{content:" :"}
 .f b{color:var(--p);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .act{display:flex;flex-wrap:wrap;gap:0 2ch;margin-top:calc(var(--rh)/2)}
@@ -143,7 +143,7 @@ var msg=function(t,bad){var m=$("msg");m.textContent=t||"";m.className=bad?"bad"
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
 function field(k,v){return '<div class="f"><span>'+k+'</span><b>'+v+'</b></div>'}
-var big=function(s){return "/plates/"+s+".gif"},thumb=function(s){return "/plates/t/"+s+".png"};
+var big=function(s){return "/plates/"+s+".gif"},thumb=function(s){return "/plates/t/"+s+".png"},anim=function(s){return "/plates/a/"+s+".gif"};
 var P=[],tomb=-1,traitsOK=false,shown=0,PAGE=48,H={};
 Object.keys(HANDLES).forEach(function(k){H[k.toLowerCase()]=HANDLES[k]});
 function isPriv(a){return /^0x686adbfc/.test(a)&&/b507$/.test(a)}
@@ -216,8 +216,8 @@ function saveUrl(){var u=new URLSearchParams();Object.keys(F).forEach(function(k
 function card(p){var c=el("article","card");
   var pv=el("button","pv","");pv.type="button";pv.setAttribute("aria-label","open "+name(p.id)+" large");
   var im=new Image();im.alt=name(p.id)+", seed "+p.seed;im.loading="lazy";
-  im.onerror=function(){if(im.dataset.t!=="1"){im.dataset.t="1";im.src=big(p.seed)}else{pv.className="pv none";pv.innerHTML="NO PRINT YET<br>OPEN THE LIVE PLATE"}};
-  im.src=thumb(p.seed);pv.appendChild(im);pv.onclick=function(){openDlg(p)};c.appendChild(pv);
+  im.onerror=function(){var t=im.dataset.t||"0";if(t==="0"){im.dataset.t="1";im.src=thumb(p.seed)}else if(t==="1"){im.dataset.t="2";im.src=big(p.seed)}else{pv.className="pv none";pv.innerHTML="NO PRINT YET<br>OPEN THE LIVE PLATE"}};
+  im.src=anim(p.seed);pv.appendChild(im);pv.onclick=function(){openDlg(p)};c.appendChild(pv);
   c.appendChild(el("h2","",name(p.id)+(p.t&&p.t.sg?" \u00b7 1 IN 100":"")));
   var h=field("OWNER",'<span class="who">'+ownerHtml(p.owner)+'</span>').replace("<b>","<b class=\"who\">")+field("PAID",eth(p.price)+" ETH");
   if(p.t)h+=field("SUBJECT",esc(p.t.subject))+field("PALETTE",esc(p.t.palette))+field("GROUND",esc(p.t.ground))+field("DITHER",esc(p.t.dither))+field("MOTION",esc(p.t.motion));
