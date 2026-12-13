@@ -50,7 +50,7 @@ h1,h2{font-weight:400;color:var(--p);text-transform:uppercase}
 .pv.none{display:flex;align-items:center;justify-content:center;color:var(--d);text-align:center;
  background-image:repeating-linear-gradient(0deg,transparent 0 3px,color-mix(in srgb,var(--p) 14%,var(--g)) 3px 4px),repeating-linear-gradient(90deg,transparent 0 3px,color-mix(in srgb,var(--p) 14%,var(--g)) 3px 4px)}
 .card h2{margin-top:var(--rh)/2;font-size:22px}
-.f{display:grid;grid-template-columns:9ch 1fr}
+.f{display:grid;grid-template-columns:11ch 1fr}
 .f span:first-child{color:var(--d)}.f span:first-child::after{content:" :"}
 .f b{color:var(--p);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .act{display:flex;flex-wrap:wrap;gap:0 2ch;margin-top:calc(var(--rh)/2)}
@@ -140,13 +140,13 @@ function cell(k,v){return '<div><span class="k">'+k+'</span><b>'+v+'</b></div>'}
 function name(id){return id===0?"PLATE ZERO":id===tomb?"THE TOMBSTONE":"DAY "+id}
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
 function field(k,v){return '<div class="f"><span>'+k+'</span><b>'+v+'</b></div>'}
-var big=function(s){return "/plates/"+s+".gif"},thumb=function(s){return "/plates/t/"+s+".png"};
+var big=function(s){return "/plates/"+s+".gif"},thumb=function(s){return "/plates/t/"+s+".png"},anim=function(s){return "/plates/a/"+s+".gif"};
 function card(p,addr){
   var c=el("article","card");
   var pv=el("button","pv","");pv.type="button";pv.setAttribute("aria-label","open "+name(p.id)+" large");
   var im=new Image();im.alt=name(p.id)+", seed "+p.seed;im.loading="lazy";
-  im.onerror=function(){ if(im.dataset.t!=="1"){im.dataset.t="1";im.src=big(p.seed);} else {pv.className="pv none";pv.innerHTML="NO PRINT YET<br>OPEN THE LIVE PLATE"} };
-  im.src=thumb(p.seed);pv.appendChild(im);
+  im.onerror=function(){var t=im.dataset.t||"0";if(t==="0"){im.dataset.t="1";im.src=thumb(p.seed)}else if(t==="1"){im.dataset.t="2";im.src=big(p.seed)}else{pv.className="pv none";pv.innerHTML="NO PRINT YET<br>OPEN THE LIVE PLATE"}};
+  im.src=anim(p.seed);pv.appendChild(im);
   pv.onclick=function(){openDlg(p)};
   c.appendChild(pv);
   c.appendChild(el("h2","",name(p.id)));
