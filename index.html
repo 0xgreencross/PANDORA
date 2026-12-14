@@ -563,6 +563,8 @@ body[data-mode=desk] .nx3-pan.nx3-on{padding-left:0!important;padding-right:var(
 #nx3-recent .nx3-tiles{grid-template-columns:repeat(4,minmax(0,1fr))!important;column-gap:1ch!important;justify-content:stretch!important;width:38ch;max-width:100%}
 #nx3-recent .nx3-tiles>.nx3-tile:not(#z#z){width:auto!important;min-width:0!important;padding:0!important;margin:0!important;height:auto!important}
 #nx3-recent .nx3-tiles>.nx3-tile:not(#z#z) img{width:100%!important;height:auto!important;aspect-ratio:1/1}
+#panel>#nx3-pgs{display:grid;grid-template-columns:1fr 1fr;gap:0 1ch;flex:none;width:38ch;margin:calc(var(--rh)/2) 0}
+#nx3-pgs a.nx3-b{display:block;text-align:center;text-decoration:none;padding:0!important}
 </style></head>
 <body>
 <header class="top"><div class="bar"><a class="brand" href="/">DITHERVOID // STORMGLASS</a><span class="chip" id="nx-chip"><b id="nx-pre">[..]</b> <span id="state">READING THE CHAIN</span></span><nav><a href="/" aria-current="page">STORMGLASS</a><a href="/engines/">ENGINES</a><a href="/pandora/">PANDORA</a><a href="/collection/">COLLECTION</a><a href="/collectors/">COLLECTORS</a></nav><button id="wallet" class="act">CONNECT</button></div></header>
@@ -2737,6 +2739,7 @@ function units(){ ['nx3-c1v'].forEach(id=>unitize($(id))); QA('#nx-seatTbl td,#n
 
 /* the plate panel ends with the latest plates; a tap opens one */
 function recent(){ const pan=$('panel'); if(!pan) return; let r=$('nx3-recent');
+ let L=$('nx3-pgs'); if(!L){ L=document.createElement('div'); L.id='nx3-pgs'; L.innerHTML='<a class="nx3-b" href="/collection/">COLLECTION</a><a class="nx3-b" href="/collectors/">COLLECTORS</a>'; const bp=$('bPick'),t=$('trT'); if(bp&&bp.parentNode===pan) pan.insertBefore(L,bp.nextSibling); else if(t&&t.parentNode===pan) pan.insertBefore(L,t); else pan.appendChild(L); }
  const cards=QA('#ledgerGrid .card').filter(c=>c.querySelector('img')&&c.querySelector('img').getAttribute('src')).slice(0,4);
  if(cards.length<2){ if(r) r.hidden=true; return; }
  if(!r){ r=document.createElement('div'); r.id='nx3-recent'; pan.appendChild(r); r.addEventListener('click',e=>{ const t=e.target.closest('[data-i]'); if(!t) return; const c=QA('#ledgerGrid .card').filter(c=>c.querySelector('img')&&c.querySelector('img').getAttribute('src'))[+t.dataset.i]; if(c) c.click(); }); }
