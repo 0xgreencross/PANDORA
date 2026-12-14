@@ -179,7 +179,7 @@ function card(p,addr){
   c.appendChild(el("h2","",name(p.id)));
   c.insertAdjacentHTML("beforeend",field("PAID",p.id===0?eth(p.price)+" ETH":eth(p.price)+" ETH")+field("BOUGHT",mia.format(new Date(p.open*1000))+" MIAMI")+field("SEED",String(p.seed)));
   c.appendChild(acts(p,false));return c}
-function links(p){return [["OPEN LIVE","/glass/index.html?seed="+p.seed],["ETHERSCAN","https://etherscan.io/nft/"+C+"/"+p.id],["OPENSEA","https://opensea.io/assets/ethereum/"+C+"/"+p.id]]}
+function links(p){return [["OPEN LIVE",p.id===0?"/glass/index.html?dna=GLASS-B5RBC-1X1B6-50MD0":"/glass/index.html?seed="+p.seed],["ETHERSCAN","https://etherscan.io/nft/"+C+"/"+p.id],["OPENSEA","https://opensea.io/assets/ethereum/"+C+"/"+p.id]]}
 function acts(p,full){var a=el("div","act");links(p).forEach(function(l){var x=el("a","",l[0]);x.href=l[1];if(l[1][0]!=="/"){x.target="_blank";x.rel="noopener"}a.appendChild(x)});
   if(!full){var f=el("a","","SAVE GIF");f.href=big(p.seed);f.download="stormglass-"+p.id+".gif";a.appendChild(f)}return a}
 function openDlg(p){var d=$("dlg");$("dimg").src=big(p.seed);$("dimg").onerror=function(){this.onerror=null;this.src=thumb(p.seed)};$("dimg").alt=name(p.id);
