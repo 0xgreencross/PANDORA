@@ -515,6 +515,8 @@ body[data-mode=desk] #nx3-box{display:block;position:fixed;visibility:visible;le
 #nx3-cap>#nx3-lab{color:var(--d);white-space:pre;overflow:hidden;height:var(--rh)}
 #nx3-cap>#nx3-lab b{color:var(--p)!important}
 #nx3-cap>#nx3-lab:empty{display:none}
+/* a plate picked from the ledger: the caption under the plate shows only its own label, never today's sale state or the COLLECT button */
+body[data-pc] #nx3-cap>*:not(#nx3-lab){display:none!important}
 /* latest plates on the plate panel */
 #nx3-recent{order:20;width:38ch;margin-top:var(--rh)}
 #nx3-recent .nx3-sec{margin-bottom:var(--rh)!important}
@@ -2306,6 +2308,7 @@ function titleRight(){
  const sq=(n,i)=>n>12?(i+1)+' OF '+n:Array.from({length:n},(_,k)=>k===i?'■':'□').join('');
  if(grp){ const g=GROUPS[grp]; return grp+' '+sq(g.length,g.indexOf(cur)); }
  if(m>1) return (P[cur]?P[cur].t.replace(/^MANUAL /,'§'):'')+' '+sq(m,pg);
+ if(cur==='SGP051'){ const m=($('pck').textContent||'').match(/(DAY\s*\d+|PLATE ZERO|THE TOMBSTONE)/i); if(m) return m[1].toUpperCase().replace(/^DAY\s*/,'PLATE '); }
  if(cur==='SGP010'||cur==='SGP051'){ const s=$('state').textContent.trim(); return s.replace(/^DAY /,'PLATE ')||'PLATE'; }
  return P[cur]?P[cur].t:'';
 }
@@ -2748,8 +2751,8 @@ function recent(){ const pan=$('panel'); if(!pan) return; let r=$('nx3-recent');
 
 /* desktop: the plate gets a caption bracket like a printed plate */
 function plateLabel(){ const cap=$('nx3-cap'); if(!cap) return; let l=$('nx3-lab'); if(!l){ l=document.createElement('div'); l.id='nx3-lab'; l.setAttribute('aria-hidden','true'); cap.prepend(l); }
- const n=Math.round(G.pls/G.cw); const day=(($('state').textContent||'').match(/DAY\s*(\d+)/)||[])[1]; const tr=QA('#panel .traits>b').map(b=>b.textContent.trim());
- let h=''; if(day&&n>20){ const a=' PLATE '+day+' ', b=tr.length>=2?' '+tr[0]+' · '+tr[1]+' ':' '; const fill=Math.max(1,n-2-a.length-b.length-1);
+ const n=Math.round(G.pls/G.cw); const sel=document.body.dataset.pc==='1'; const selT=sel?((($('pck').textContent||'').match(/(DAY\s*\d+|PLATE ZERO|THE TOMBSTONE)/i)||[])[1]||'').toUpperCase():''; const day=sel?selT:(($('state').textContent||'').match(/DAY\s*(\d+)/)||[])[1]; const tr=sel?[]:QA('#panel .traits>b').map(b=>b.textContent.trim());
+ let h=''; if(day&&n>20){ const a=' '+(sel?selT.replace(/^DAY\s*/,'PLATE '):'PLATE '+day)+' ', b=tr.length>=2?' '+tr[0]+' · '+tr[1]+' ':' '; const fill=Math.max(1,n-2-a.length-b.length-1);
   h='└─'+'<b>'+esc(a)+'</b>'+'─'.repeat(fill)+esc(b)+'┘'; }
  if(l.dataset.h!==h){ l.innerHTML=h; l.dataset.h=h; } }
 
