@@ -153,14 +153,14 @@ function name(id){return id===0?"PLATE ZERO":id===tomb?"THE TOMBSTONE":"DAY "+id
 var OS=function(id){return "https://opensea.io/assets/ethereum/"+C+"/"+id};
 /* ---- traits: ask the glass engine, same as the home page, never drawn ---- */
 var trFn=null;
-function traitsOf(seed){try{var win=$("work").contentWindow;if(!win||typeof win.buildPlate!=="function")return null;
-  if(!trFn)trFn=win.eval('(s=>{const P=buildPlate(s,{});const r=mulberry32((s^0x51CE)>>>0);const si=(r()*(SCHEME_KEYS.length+2))|0;return {subject:SUBJECTS[P.subject],sg:P.subject===46,palette:schemeOf(si,s).key,ground:GROUNDS[P.ground],dither:DITHERS[P.dither],motion:CAMS[P.cam],inks:P.inks};})');
-  return trFn(seed>>>0)}catch(e){return null}}
+function traitsOf(seed,id){try{var win=$("work").contentWindow;if(!win||typeof win.buildPlate!=="function")return null;
+  if(!trFn)trFn=win.eval('((s,u)=>{const P=buildPlate(s,u>=0?{subject:u}:{});const r=mulberry32((s^0x51CE)>>>0);const si=(r()*(SCHEME_KEYS.length+2))|0;return {subject:SUBJECTS[P.subject],sg:P.subject===46,palette:schemeOf(si,s).key,ground:GROUNDS[P.ground],dither:DITHERS[P.dither],motion:CAMS[P.cam],inks:P.inks};})');
+  return trFn(seed>>>0,id===0?44:-1)}catch(e){return null}}
 async function loadTraits(){
   try{var src=await (await fetch("/glass/index.html")).text();
     $("work").srcdoc=src.replace('<body class="glass">','<body class="glass"><script>window.GLASS={seed:1,frames:24};<\/script>');}catch(e){return false}
   for(var n=0;n<60;n++){await new Promise(function(r){setTimeout(r,500)});
-    var ok=true;for(var i=0;i<P.length;i++){if(!P[i].t){P[i].t=traitsOf(P[i].seed);if(!P[i].t){ok=false;break}}}
+    var ok=true;for(var i=0;i<P.length;i++){if(!P[i].t){P[i].t=traitsOf(P[i].seed,P[i].id);if(!P[i].t){ok=false;break}}}
     if(ok)return true}
   return false}
 /* ---- chain ---- */
@@ -222,7 +222,7 @@ function card(p){var c=el("article","card");
   var h=field("OWNER",'<span class="who">'+ownerHtml(p.owner)+'</span>').replace("<b>","<b class=\"who\">")+field("PAID",eth(p.price)+" ETH");
   if(p.t)h+=field("SUBJECT",esc(p.t.subject))+field("PALETTE",esc(p.t.palette))+field("GROUND",esc(p.t.ground))+field("DITHER",esc(p.t.dither))+field("MOTION",esc(p.t.motion));
   h+=field("SEED",String(p.seed));c.insertAdjacentHTML("beforeend",h);c.appendChild(acts(p));return c}
-function acts(p){var a=el("div","act");[["OPENSEA",OS(p.id)],["ETHERSCAN","https://etherscan.io/nft/"+C+"/"+p.id],["OPEN LIVE","/glass/index.html?seed="+p.seed]].forEach(function(l){var x=el("a","",l[0]);x.href=l[1];if(l[1][0]!=="/"){x.target="_blank";x.rel="noopener"}a.appendChild(x)});
+function acts(p){var a=el("div","act");[["OPENSEA",OS(p.id)],["ETHERSCAN","https://etherscan.io/nft/"+C+"/"+p.id],["OPEN LIVE",p.id===0?"/glass/index.html?dna=GLASS-B5RBC-1X1B6-50MD0":"/glass/index.html?seed="+p.seed]].forEach(function(l){var x=el("a","",l[0]);x.href=l[1];if(l[1][0]!=="/"){x.target="_blank";x.rel="noopener"}a.appendChild(x)});
   var f=el("a","","SAVE GIF");f.href=big(p.seed);f.download="stormglass-"+p.id+".gif";a.appendChild(f);return a}
 function openDlg(p){var d=$("dlg");$("dimg").src=big(p.seed);$("dimg").onerror=function(){this.onerror=null;this.src=thumb(p.seed)};$("dimg").alt=name(p.id);
   var m=field(name(p.id),eth(p.price)+" ETH")+field("OWNER",ownerHtml(p.owner));if(p.t)m+=field("TRAITS",esc([p.t.subject,p.t.palette,p.t.ground,p.t.dither,p.t.motion].join(" / ")));m+=field("SEED",String(p.seed));
