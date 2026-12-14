@@ -68,10 +68,10 @@ dialog img{width:100%;max-height:72vh;object-fit:contain;image-rendering:pixelat
 <nav aria-label="site"><a href="/">STORMGLASS</a><a href="/collection/">COLLECTION</a><a href="/collectors/" aria-current="page">COLLECTORS</a><a href="/engines/">ENGINES</a><a href="/pandora/">PANDORA</a></nav></header>
 <main id="main">
 <h1>COLLECTORS</h1>
-<p class="lead">Marketplaces show a black card with white text for every plate. This page reads the chain and draws each plate in full. Paste any wallet address, or connect a wallet to look up your own. Nothing is signed and nothing is sent.</p>
+<p class="lead">Marketplaces show a black card with white text for every plate. This page reads the chain and draws each plate in full. Paste any wallet address or ENS name, or connect a wallet to look up your own. Nothing is signed and nothing is sent.</p>
 <form class="find" id="find" autocomplete="off">
-<label class="k" for="addr">WALLET ADDRESS</label>
-<input id="addr" inputmode="text" spellcheck="false" autocapitalize="off" placeholder="0x..." aria-describedby="msg">
+<label class="k" for="addr">WALLET ADDRESS OR ENS NAME</label>
+<input id="addr" inputmode="text" spellcheck="false" autocapitalize="off" placeholder="0x... or name.eth" aria-describedby="msg">
 <button type="submit" id="go">[ LOOK UP ]</button>
 <button type="button" id="conn">[ CONNECT ]</button>
 </form>
@@ -111,10 +111,37 @@ var mia=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",month:"shor
 var eth=function(v){var s=(Number(v)/1e18);return s>=1?s.toFixed(4):s>=0.01?s.toFixed(5):s.toFixed(6)};
 var short=function(a){return a.slice(0,6)+"\u2026"+a.slice(-4)};
 var msg=function(t,bad){var m=$("msg");m.textContent=t||"";m.className=bad?"bad":""};
+var K=(function(){
+var M=(1n<<64n)-1n,RC=[0x1n,0x8082n,0x800000000000808an,0x8000000080008000n,0x808bn,0x80000001n,0x8000000080008081n,0x8000000000008009n,0x8an,0x88n,0x80008009n,0x8000000an,0x8000808bn,0x800000000000008bn,0x8000000000008089n,0x8000000000008003n,0x8000000000008002n,0x8000000000000080n,0x800an,0x800000008000000an,0x8000000080008081n,0x8000000000008080n,0x80000001n,0x8000000080008008n];
+function rotl(x,n){n=BigInt(n);return n?(((x<<n)|(x>>(64n-n)))&M):x}
+function f(s){for(var r=0;r<24;r++){var C=[],x,y;for(x=0;x<5;x++)C[x]=s[x]^s[x+5]^s[x+10]^s[x+15]^s[x+20];
+ for(x=0;x<5;x++){var D=C[(x+4)%5]^rotl(C[(x+1)%5],1);for(y=0;y<25;y+=5)s[y+x]^=D}
+ var cur=s[1];x=1;y=0;for(var t=0;t<24;t++){var nx=y,ny=(2*x+3*y)%5,tmp=s[nx+5*ny];s[nx+5*ny]=rotl(cur,((t+1)*(t+2)/2)%64);cur=tmp;x=nx;y=ny}
+ for(y=0;y<25;y+=5){var T=s.slice(y,y+5);for(x=0;x<5;x++)s[y+x]=T[x]^((~T[(x+1)%5]&M)&T[(x+2)%5])}
+ s[0]^=RC[r]}}
+return function(bytes){var rate=136,n=bytes.length,pl=Math.floor(n/rate)*rate+rate,b=new Uint8Array(pl);b.set(bytes);b[n]^=1;b[pl-1]^=0x80;
+ var s=new Array(25).fill(0n);for(var o=0;o<pl;o+=rate){for(var i=0;i<rate/8;i++){var v=0n;for(var j=7;j>=0;j--)v=(v<<8n)|BigInt(b[o+i*8+j]);s[i]^=v}f(s)}
+ var out=new Uint8Array(32);for(i=0;i<4;i++){v=s[i];for(j=0;j<8;j++){out[i*8+j]=Number(v&0xffn);v>>=8n}}return out}})();
+var hexs=function(u){return Array.from(u).map(function(x){return x.toString(16).padStart(2,"0")}).join("")};
+function namehash(name){var node=new Uint8Array(32);if(!name)return node;var labels=name.split(".").reverse();
+ labels.forEach(function(l){var lh=K(new TextEncoder().encode(l));var c=new Uint8Array(64);c.set(node);c.set(lh,32);node=K(c)});return node}
+
+var ENSREG="0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e";
+async function callTo(to,data){var err;for(var u=0;u<RPCS.length;u++){try{var r=await post(RPCS[u],{jsonrpc:"2.0",id:1,method:"eth_call",params:[{to:to,data:data},"latest"]});
+  if(r.error){if(/revert|execution/i.test(r.error.message||""))return null;throw new Error(r.error.message)}return r.result&&r.result!=="0x"?r.result:null}catch(e){err=e}}throw err||new Error("no rpc")}
+function asName(s){s=(s||"").trim().toLowerCase();if(!s||/[\s\/?#&=:%]/.test(s))return "";if(s.indexOf(".")<0)s+=".eth";var parts=s.split(".");if(parts.length<2||parts.some(function(p){return !p})||parts[parts.length-1].length<2)return "";return s}
+async function resolveEns(name){var nh=hexs(namehash(name));var r=await callTo(ENSREG,"0x0178b8bf"+nh);if(!r)return null;var res="0x"+r.slice(26,66);if(/^0x0+$/.test(res))return null;
+  var a=await callTo(res,"0x3b3b57de"+nh);if(!a)return null;var out="0x"+a.slice(26,66);return /^0x0+$/.test(out)?null:out}
 var busy=false,tomb=-1;
-async function look(addr){
-  if(busy)return;addr=(addr||"").trim();
-  if(!/^0x[0-9a-fA-F]{40}$/.test(addr)){msg("[!!] THAT IS NOT A WALLET ADDRESS. IT STARTS WITH 0x AND HAS 40 MORE CHARACTERS.",1);return}
+async function look(input){
+  if(busy)return;input=(input||"").trim();var addr=input,label="";
+  if(!/^0x[0-9a-fA-F]{40}$/.test(input)){var nm=asName(input);
+    if(!nm){msg("[!!] THAT IS NOT A WALLET ADDRESS OR AN ENS NAME. AN ADDRESS STARTS WITH 0x AND HAS 40 MORE CHARACTERS; A NAME LOOKS LIKE NAME.ETH.",1);return}
+    busy=true;$("go").disabled=true;$("out").hidden=true;msg("[WAIT] LOOKING UP "+nm.toUpperCase());$("msg").classList.add("cur");
+    try{addr=await resolveEns(nm)}catch(e){addr=null}
+    busy=false;$("go").disabled=false;$("msg").classList.remove("cur");
+    if(!addr){msg("[!!] "+nm.toUpperCase()+" DOES NOT POINT TO A WALLET ON ETHEREUM. CHECK THE SPELLING OR PASTE THE 0x ADDRESS.",1);return}
+    label=nm}
   busy=true;$("go").disabled=true;$("out").hidden=true;msg("[WAIT] READING THE CHAIN");$("msg").classList.add("cur");
   try{
     var last=Number(w(await one(S.lastId),0));
@@ -132,8 +159,8 @@ async function look(addr){
     $("stats").innerHTML=cell("PLATES HELD",String(pl.length)+" OF "+(last+1))+cell("PAID",eth(spent)+" ETH")+cell("SEATS",(Number(seats)/1e18).toFixed(4))+cell("EARNED, WAITING",eth(pend)+" ETH");
     var g=$("grid");g.innerHTML="";pl.forEach(function(p){g.appendChild(card(p,addr))});
     $("empty").hidden=pl.length>0;$("out").hidden=false;
-    msg("[OK] "+short(addr)+" HOLDS "+pl.length+(pl.length===1?" PLATE":" PLATES")+".");
-    history.replaceState(null,"","?a="+addr);
+    msg("[OK] "+(label?label.toUpperCase()+" = ":"")+short(addr)+" HOLDS "+pl.length+(pl.length===1?" PLATE":" PLATES")+".");
+    history.replaceState(null,"","?a="+encodeURIComponent(label||addr));
   }catch(e){msg("[!!] COULD NOT READ ETHEREUM RIGHT NOW. TRY AGAIN IN A MOMENT.",1)}
   $("msg").classList.remove("cur");busy=false;$("go").disabled=false}
 function cell(k,v){return '<div><span class="k">'+k+'</span><b>'+v+'</b></div>'}
