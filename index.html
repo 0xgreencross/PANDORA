@@ -328,8 +328,8 @@ body:not([data-ph=sale]) #panel .nx-num small{display:none}
 #nx3-go,#nx3-act{position:fixed;visibility:visible;display:flex;flex-wrap:wrap;align-content:flex-start;gap:0}
 body[data-mode=desk] #nx3-go{left:var(--sx);top:var(--b1);height:var(--nh)}
 body[data-mode=desk] #nx3-act{right:calc(100vw - var(--sx) - var(--sw));top:var(--b1);height:var(--nh);justify-content:flex-end}
-body:not([data-mode=desk]) #nx3-go{left:var(--sx);top:var(--b1);width:var(--sw);height:calc(var(--rh)*4);padding-left:var(--cw)}
-body:not([data-mode=desk]) #nx3-act{left:var(--sx);top:calc(var(--b1) + var(--rh)*4);width:var(--sw);height:calc(var(--rh)*2);padding-left:var(--cw)}
+body:not([data-mode=desk]) #nx3-go{left:var(--sx);top:var(--b1);width:var(--sw);height:calc(var(--rh)*6);padding-left:var(--cw)}
+body:not([data-mode=desk]) #nx3-act{left:var(--sx);top:calc(var(--b1) + var(--rh)*6);width:var(--sw);height:calc(var(--rh)*2);padding-left:var(--cw)}
 .nx3-b{display:inline-block;height:var(--rh);line-height:var(--rh);padding:0 1ch;background:var(--d);color:var(--g)!important;white-space:pre;
   outline:2px solid var(--g);outline-offset:-2px;cursor:pointer;text-align:left;font:inherit;text-transform:uppercase}
 .nx3-b.nx3-p{background:var(--p)}
@@ -397,7 +397,7 @@ body[data-touch] .nx3-on button:not(.nx-q):not(.nx-row):not(.nx3-x):not(#nx-glBt
 /* ===== buttons line up on both edges, in every group ===== */
 body:not([data-mode=desk]) #nx3-go,body:not([data-mode=desk]) #nx3-act{display:grid!important;grid-template-columns:repeat(6,1fr);gap:0;
   left:var(--kx)!important;width:calc(var(--cw)*38)!important;padding-left:0!important}
-body:not([data-mode=desk]) #nx3-go{grid-template-rows:repeat(2,calc(var(--rh)*2))}
+body:not([data-mode=desk]) #nx3-go{grid-template-rows:repeat(3,calc(var(--rh)*2))}
 body:not([data-mode=desk]) #nx3-act{grid-template-rows:calc(var(--rh)*2)}
 body:not([data-mode=desk]) #nx3-go .nx3-b{grid-column:span 2;width:auto!important}
 body:not([data-mode=desk]) #nx3-act .nx3-b{grid-column:span 1;width:auto!important;padding:0 .5ch}
@@ -457,7 +457,7 @@ body[data-mode=desk] #nx3-act .nx3-b:last-child{margin-right:0!important}
 /* PRICE page 2 title */
 .nx3-brk{display:block}
 /* desktop: the panel buttons fill the plate width, the actions fill the panel width, all cells equal */
-body[data-mode=desk] #nx3-go{display:grid!important;grid-template-columns:repeat(6,1fr);left:var(--plx)!important;width:var(--pls)!important;height:var(--rh)!important}
+body[data-mode=desk] #nx3-go{display:grid!important;grid-template-columns:8fr 12fr 12fr 11.6fr 11.6fr 10fr;grid-template-rows:repeat(2,var(--rh));left:var(--plx)!important;width:var(--pls)!important;height:calc(var(--rh)*2)!important}
 body[data-mode=desk] #nx3-act{display:grid!important;grid-template-columns:repeat(4,1fr);left:var(--kx)!important;right:auto!important;width:calc(var(--cw)*38)!important;height:var(--rh)!important}
 body[data-mode=desk] #nx3-go .nx3-b,body[data-mode=desk] #nx3-act .nx3-b{margin:0!important;width:auto!important;padding:0 .5ch;text-align:center}
 body:not([data-mode=desk]) .nx3-steps{height:var(--rh);line-height:var(--rh);margin:0}
@@ -467,9 +467,19 @@ body:not([data-mode=desk]) .nx3-txbar{margin:0}
 .nx3-pan.nx3-on.nx3-under{padding-top:var(--ptop)!important;background:transparent!important}
 body[data-mode=tall] #plateBox,body[data-mode=tall] #nx-pv,body[data-mode=tall] #pcard .pv{transform:translateY(calc(var(--pscroll,0px) * -1));clip-path:inset(var(--pscroll,0px) 0 0 0)}
 /* short phones: panel buttons in one row of six, actions in one row of five */
-body[data-nav=compact] #nx3-go{height:calc(var(--rh)*2)!important;grid-template-rows:calc(var(--rh)*2)!important}
-body[data-nav=compact] #nx3-act{top:calc(var(--b1) + var(--rh)*2)!important;grid-template-columns:repeat(5,1fr)!important}
+body[data-nav=compact] #nx3-go{height:calc(var(--rh)*3)!important;grid-template-rows:calc(var(--rh)*2) var(--rh)!important}
+body[data-nav=compact] #nx3-act{top:calc(var(--b1) + var(--rh)*3)!important;grid-template-columns:repeat(5,1fr)!important}
 body[data-nav=compact] #nx3-go .nx3-b{grid-column:span 1!important;padding:0!important;text-align:center}
+/* the two page links: a second row under the panel buttons, three cells each */
+body[data-mode=desk] #nx3-go .nx3-b.nx3-lk,body:not([data-mode=desk]) #nx3-go .nx3-b.nx3-lk{grid-column:span 3!important;text-align:center;text-decoration:none;padding:0!important;display:block;overflow:hidden}
+body[data-mode=desk] #nx3-go .nx3-b.nx3-lk{height:var(--rh)}
+body[data-nav=compact] #nx3-go .nx3-b.nx3-lk{height:var(--rh)!important;line-height:var(--rh)!important}
+body[data-mode=desk] #nx3-go a.nx3-lk[href="/collection/"]{grid-column:1/4!important}
+body[data-mode=desk] #nx3-go a.nx3-lk[href="/collectors/"]{grid-column:4/7!important}
+#nx3-go a.nx3-lk{background:var(--d)}
+/* phones, roomy layout: the action row gets cells sized to their text, so PREV and NEXT are no longer cut */
+body:not([data-mode=desk]):not([data-nav=compact]) #nx3-act{grid-template-columns:1fr 1fr 1.25fr 1.25fr 2fr!important}
+body:not([data-mode=desk]):not([data-nav=compact]) #nx3-act .nx3-b[data-a=wallet]{grid-column:span 1}
 body[data-nav=compact] #nx3-act .nx3-b,body[data-nav=compact] #nx3-act .nx3-b[data-a=wallet]{grid-column:span 1!important;padding:0!important;text-align:center}
 
 /* MORE is a small tag at the right end of the last row, so it never hides a number */
@@ -565,8 +575,6 @@ body[data-mode=desk] .nx3-pan.nx3-on{padding-left:0!important;padding-right:var(
 #nx3-recent .nx3-tiles{grid-template-columns:repeat(4,minmax(0,1fr))!important;column-gap:1ch!important;justify-content:stretch!important;width:38ch;max-width:100%}
 #nx3-recent .nx3-tiles>.nx3-tile:not(#z#z){width:auto!important;min-width:0!important;padding:0!important;margin:0!important;height:auto!important}
 #nx3-recent .nx3-tiles>.nx3-tile:not(#z#z) img{width:100%!important;height:auto!important;aspect-ratio:1/1}
-#panel>#nx3-pgs{display:grid;grid-template-columns:1fr 1fr;gap:0 1ch;flex:none;width:38ch;margin:calc(var(--rh)/2) 0}
-#nx3-pgs a.nx3-b{display:block;text-align:center;text-decoration:none;padding:0!important}
 </style></head>
 <body>
 <header class="top"><div class="bar"><a class="brand" href="/">DITHERVOID // STORMGLASS</a><span class="chip" id="nx-chip"><b id="nx-pre">[..]</b> <span id="state">READING THE CHAIN</span></span><nav><a href="/" aria-current="page">STORMGLASS</a><a href="/engines/">ENGINES</a><a href="/pandora/">PANDORA</a><a href="/collection/">COLLECTION</a><a href="/collectors/">COLLECTORS</a></nav><button id="wallet" class="act">CONNECT</button></div></header>
@@ -2158,23 +2166,26 @@ function layout(){
  const s={}; let cw,rh,x0,y0,cols,rows;
  if(mode==='desk'){
   /* the plate at exactly 2x (1080, crisp pixels) when the screen is big enough, else at 1x */
-  let PL=1080; const fit=pl=>{ for(let c=13.5;c>=11;c=Math.round((c-.1)*10)/10){ const r=Math.round(c*2.074); const n=Math.ceil(pl/c)+2+39; if(n*c<=W-16&&pl+5*r<=H-8) return c; } return 0; };
-  cw=fit(1080); if(!cw){ PL=540; for(cw=13.5;cw>=9;cw=Math.round((cw-.1)*10)/10){ rh=Math.round(cw*2.074); const pc=Math.ceil(540/cw); cols=pc+2+39; if(cols*cw<=W-16&&540+5*rh<=H-8) break; } }
+  let PL=1080; const fit=pl=>{ for(let c=13.5;c>=11;c=Math.round((c-.1)*10)/10){ const r=Math.round(c*2.074); const n=Math.ceil(pl/c)+2+39; if(n*c<=W-16&&pl+6*r<=H-8) return c; } return 0; };
+  cw=fit(1080); if(!cw){ PL=540; for(cw=13.5;cw>=9;cw=Math.round((cw-.1)*10)/10){ rh=Math.round(cw*2.074); const pc=Math.ceil(540/cw); cols=pc+2+39; if(cols*cw<=W-16&&540+6*rh<=H-8) break; } }
   rh=Math.round(cw*2.074); const pc=Math.ceil(PL/cw); cols=pc+2+39; rows=Math.floor(H/rh);
   x0=snap((W-cols*cw)/2); y0=Math.floor((H-rows*rh)/2);
-  B.dataset.nav=''; Object.assign(s,{plx:x0+cw,ply:y0+rh,pls:PL,bx:x0+(pc+2)*cw,by:y0+rh,bw:39*cw,bh:(rows-4)*rh,
-   ux:x0+(pc+2)*cw,uy:y0+rh,uw:39*cw,uh:(rows-4)*rh,tx:x0,ty:y0,tw:cols*cw,sx:x0,sw:cols*cw,bot:3});
+  B.dataset.nav=''; Object.assign(s,{plx:x0+cw,ply:y0+rh,pls:PL,bx:x0+(pc+2)*cw,by:y0+rh,bw:39*cw,bh:(rows-5)*rh,
+   ux:x0+(pc+2)*cw,uy:y0+rh,uw:39*cw,uh:(rows-5)*rh,tx:x0,ty:y0,tw:cols*cw,sx:x0,sw:cols*cw,bot:4});
  } else if(mode==='tall'){
   cw=Math.min(W/42,13.5); rh=Math.round(Math.max(20,Math.min(28,cw*2.37))); cols=42; rows=Math.floor(H/rh);
   x0=snap((W-cols*cw)/2); y0=Math.floor((H-rows*rh)/2);
-  const pls=W<=600?phonePlate(W,DPR):540, plx=W<=600?snap((W-pls)/2):Math.round(x0+(cols*cw-540)/2), prow=Math.ceil(pls/rh);
-  const compact=rows-1-8-prow<8, bot=compact?6:8, body=rows-1-bot; B.dataset.nav=compact?'compact':'';
+  let pls=W<=600?phonePlate(W,DPR):540, plx=W<=600?snap((W-pls)/2):Math.round(x0+(cols*cw-540)/2), prow=Math.ceil(pls/rh);
+  const compact=rows-1-10-prow<8;
+  /* short screens: the page-link row costs one row, taken from the plate (one row smaller) so the collect button stays on the first screen */
+  if(compact){ const p1=Math.max(1,prow-1)*rh; if(p1<pls){ pls=p1; if(W<=600) plx=snap((W-pls)/2); prow=Math.ceil(pls/rh); } }
+  const bot=compact?7:10, body=rows-1-bot; B.dataset.nav=compact?'compact':'';
   Object.assign(s,{plx,ply:y0+rh,pls,prow,bx:x0+cw,by:y0+rh,bw:40*cw,bh:body*rh,ux:x0+cw,uy:y0+rh+prow*rh,uw:40*cw,uh:(body-prow)*rh,
    tx:x0,ty:y0,tw:cols*cw,sx:x0,sw:cols*cw,bot});
  } else {
   rows=Math.max(14,Math.floor(H/21)); rh=snap(H/rows); const pls=Math.floor(Math.min(H,W*0.56)); const rest=W-pls;
   cw=Math.min(12,rest/42); cols=42; x0=pls+snap((rest-cols*cw)/2); y0=0;
-  const bot=6, body=rows-1-bot; B.dataset.nav='compact';
+  const bot=7, body=rows-1-bot; B.dataset.nav='compact';
   Object.assign(s,{plx:0,ply:0,pls,bx:x0+cw,by:rh,bw:40*cw,bh:body*rh,ux:x0+cw,uy:rh,uw:40*cw,uh:body*rh,tx:x0,ty:0,tw:cols*cw,sx:x0,sw:cols*cw,bot});
  }
  const fs=cw/0.54;
@@ -2322,7 +2333,7 @@ function paintFrame(){
  const wide=G.cols>60;
  const opts=[['SKY','SGP020'],['PRICE','SGP030'],['SEATS','SGP040'],['LEDGER','SGP050'],['MANUAL','SGP060'],['PLATE','SGP010']];
  const grpCur=P[cur]&&P[cur].grp?GROUPS[P[cur].grp][0]:cur;
- const gh=opts.map(x=>'<button class="nx3-b'+((grpCur===x[1]||(x[1]==='SGP060'&&/^SGP06/.test(cur)))?' nx3-p':'')+'" data-go="'+x[1]+'">'+x[0]+'</button>').join('');
+ const gh=opts.map(x=>'<button class="nx3-b'+((grpCur===x[1]||(x[1]==='SGP060'&&/^SGP06/.test(cur)))?' nx3-p':'')+'" data-go="'+x[1]+'">'+x[0]+'</button>').join('')+'<a class="nx3-b nx3-lk" href="/collection/">COLLECTION</a><a class="nx3-b nx3-lk" href="/collectors/">COLLECTORS</a>';
  const go=$('nx3-go'); if(go.dataset.h!==gh){ go.innerHTML=gh; go.dataset.h=gh; }
  const m=pages(), grp=P[cur]&&P[cur].grp&&GROUPS[P[cur].grp], gi=grp?grp.indexOf(cur):0;
  const canPrev=pg>0||gi>0, canNext=pg<m-1||(grp&&gi<grp.length-1);
@@ -2742,7 +2753,6 @@ function units(){ ['nx3-c1v'].forEach(id=>unitize($(id))); QA('#nx-seatTbl td,#n
 
 /* the plate panel ends with the latest plates; a tap opens one */
 function recent(){ const pan=$('panel'); if(!pan) return; let r=$('nx3-recent');
- let L=$('nx3-pgs'); if(!L){ L=document.createElement('div'); L.id='nx3-pgs'; L.innerHTML='<a class="nx3-b" href="/collection/">COLLECTION</a><a class="nx3-b" href="/collectors/">COLLECTORS</a>'; const bp=$('bPick'),t=$('trT'); if(bp&&bp.parentNode===pan) pan.insertBefore(L,bp.nextSibling); else if(t&&t.parentNode===pan) pan.insertBefore(L,t); else pan.appendChild(L); }
  const cards=QA('#ledgerGrid .card').filter(c=>c.querySelector('img')&&c.querySelector('img').getAttribute('src')).slice(0,4);
  if(cards.length<2){ if(r) r.hidden=true; return; }
  if(!r){ r=document.createElement('div'); r.id='nx3-recent'; pan.appendChild(r); r.addEventListener('click',e=>{ const t=e.target.closest('[data-i]'); if(!t) return; const c=QA('#ledgerGrid .card').filter(c=>c.querySelector('img')&&c.querySelector('img').getAttribute('src'))[+t.dataset.i]; if(c) c.click(); }); }
