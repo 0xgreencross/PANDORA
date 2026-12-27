@@ -17,6 +17,7 @@ html,body{margin:0;height:100%;background:#040406;overflow:hidden;overscroll-beh
 #film{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1}
 #controls{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #controls>*{position:absolute;margin:0;padding:0;border:0;background:none;opacity:0;font-size:16px}
+#controls>a{pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #controls>:focus-visible{opacity:1;outline:3px solid #fff;outline-offset:-3px;appearance:none;-webkit-appearance:none;box-shadow:inset 0 0 0 5px #000}
 #controls>input:focus-visible::-webkit-slider-thumb{opacity:0}
 </style>
@@ -58,7 +59,7 @@ function setInks(hexes) {
 function resize() {
   const w = innerWidth, h = innerHeight;
   const wide = w > h * 1.05;
-  ZOOM = Math.max(1, Math.floor(wide ? Math.min(w / 340, h / 165) : Math.min(w / 178, h / 250)));
+  ZOOM = Math.max(1, Math.floor(wide ? Math.min(w / 340, Math.max(h / 190, Math.min(2, h / 165))) : Math.min(w / 178, h / 250)));
   W = Math.ceil(w / ZOOM); H = Math.ceil(h / ZOOM);
   canvas.width = W; canvas.height = H;
   canvas.style.width = W * ZOOM + 'px'; canvas.style.height = H * ZOOM + 'px';
@@ -129,6 +130,7 @@ function wrap(s, w, font) {
 // ---- controls ------------------------------------------------------------
 // A screen lists its controls each frame. Touch and mouse are hit-tested on the
 // canvas; matching real buttons and sliders sit on top for keyboards and screen readers.
+// Links are the exception: the real link takes the touch, because phones refuse pages opened any other way.
 let ctrls = [];
 const nodes = new Map();
 function syncControls(list) {
@@ -138,8 +140,9 @@ function syncControls(list) {
     seen.add(c.id);
     let el = nodes.get(c.id);
     if (!el) {
-      el = document.createElement(c.kind === 'range' ? 'input' : 'button');
-      if (c.kind === 'range') {
+      el = document.createElement(c.href ? 'a' : c.kind === 'range' ? 'input' : 'button');
+      if (c.href) el.href = c.href;
+      else if (c.kind === 'range') {
         el.type = 'range';
         el.addEventListener('input', () => { el.ctrl.fn(+el.value); });
       } else {
@@ -169,7 +172,8 @@ function slide(c, x) {
   c.fn(Math.round((c.min + t * (c.max - c.min)) / s) * s);
 }
 canvas.addEventListener('pointerdown', e => {
-  if (held) return;
+  if (held && !e.isPrimary) return;    // a second finger waits; a fresh touch always counts, even if the last one was lost
+  if (held) letGo();
   e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch {}
   const [x, y] = at(e); heldId = e.pointerId;
   const s = SCREENS[current];
@@ -193,6 +197,9 @@ function release(e, act) {
   if (c === 'free') SCREENS[current].up?.(x, y);
   else if (act && c.kind !== 'range' && inside(c, x, y, 6)) c.fn();
 }
+// leaving the page mid-touch loses the end of the touch
+function letGo() { if (held === 'free') SCREENS[current].up?.(pointer.x, pointer.y); held = null; }
+addEventListener('pagehide', letGo); addEventListener('pageshow', letGo); addEventListener('blur', letGo);
 addEventListener('pointerup', e => release(e, true));
 addEventListener('pointercancel', e => release(e, false));
 const pointer = { x: 90, y: 90 };
@@ -526,22 +533,24 @@ const Mp4 = (() => {
 </script>
 <script>
 // Cards that open over a machine, and what people take away: a video with sound, or a picture.
-let sheet = null;                     // { title, lines, buttons: [[id, label, fn]] }
+let sheet = null;                     // { title, lines, buttons: [[id, label, fn or web address]] }
 const openSheet = s => { held = null; sheet = s; }, closeSheet = () => { sheet = null; };
 
 function drawSheet() {
-  const { ink, ground, font, head } = SCREENS[current].theme(), w = Math.min(W - 14, isWide() ? 290 : 200), out = [];
-  const lines = sheet.lines.flatMap(l => wrap(l, w - 22, font).concat('')).slice(0, -1);
-  const pair = sheet.buttons.length === 3, rows = pair ? 2 : sheet.buttons.length;      // the lesser two share a row
-  const h = 32 + lines.reduce((n, l) => n + (l ? 13 : 5), 0) + 8 + rows * 25 + 4;
-  const x = (W - w) / 2 | 0, y = Math.max(4, (H - BAR - h) / 2 | 0);
+  const { ink, ground, font, head } = SCREENS[current].theme(), out = [], count = sheet.buttons.length;
+  let w = Math.min(W - 14, isWide() ? 290 : 200), lines, h, rows = count === 3 ? 2 : count;      // of three, the lesser two share a row
+  const measure = () => { lines = sheet.lines.flatMap(l => wrap(l, w - 22, font).concat('')).slice(0, -1); h = 32 + lines.reduce((n, l) => n + (l ? 13 : 5), 0) + 8 + rows * 25 + 4; };
+  // a card must never run off the screen with its buttons: widen it, then put all the buttons in one row
+  measure(); if (h > H - 10) { w = W - 14; measure(); } if (h > H - 10) { rows = 1; measure(); }
+  const x = (W - w) / 2 | 0, y = Math.max(4, Math.min(H - h - 4, (H - BAR - h) / 2 | 0));
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if ((i + j) & 1) px(i, j, ground);
   rect(x - 3, y - 3, w + 6, h + 6, ground); frame(x, y, w, h, ink); frame(x + 2, y + 2, w - 4, h - 4, ink);
   text(sheet.title, x + 11, y + 11, ink, head);
   let yy = y + 32; for (const l of lines) { if (l) text(l, x + 11, yy, ink, font); yy += l ? 13 : 5; }
   yy += 8;
   sheet.buttons.forEach(([id, label, fn], i) => {
-    const half = pair && i ? (w - 19) / 2 | 0 : 0, c = { id: 'sheet-' + id, label, x: x + 8 + (half && i === 2 ? half + 3 : 0), y: yy + (pair ? Math.min(i, 1) : i) * 25, w: half || w - 16, h: 22, fn }, on = !i !== !!pressed(c.id);
+    const across = rows === 1 ? count : count === 3 && i ? 2 : 1, col = rows === 1 ? i : across === 2 ? i - 1 : 0, bw = (w - 16 - 3 * (across - 1)) / across | 0;
+    const c = { id: 'sheet-' + id, label, x: x + 8 + col * (bw + 3), y: yy + (rows === 1 ? 0 : count === 3 ? Math.min(i, 1) : i) * 25, w: bw, h: 22, ...(typeof fn === 'string' ? { href: fn } : { fn }) }, on = !i !== !!pressed(c.id);
     rect(c.x, c.y, c.w, c.h, on ? ink : ground); frame(c.x, c.y, c.w, c.h, ink); centre(label, c.x, c.w, c.y + 6, on ? ground : ink, font);
     out.push(c);
   });
@@ -553,18 +562,16 @@ const deadDays = new Date() < new Date(2027, 0, 3);
 function about() {
   openSheet({ title: deadDays ? 'The dead days' : 'Three machines',
     lines: [deadDays ? 'Nothing happens between Christmas and New Year.' : 'For when nothing else is happening.', 'Here are three machines to pass the time. Make something, save it, and send it to someone.'],
-    buttons: [['go', 'Make something', () => { Saved.set('met', 1); closeSheet(); }], ['art', 'The art', () => { location.href = 'https://dithervoid.art/'; }], ['thanks', 'Credits', credits]] });
+    buttons: [['go', 'Make something', () => { Saved.set('met', 1); closeSheet(); }], ['art', 'The art', 'https://dithervoid.art/'], ['thanks', 'Credits', credits]] });
 }
 
 function credits() {
   openSheet({ title: 'The models', lines: ['Anatomy: BodyParts3D, (c) The Database Center for Life Science, licensed under CC Attribution 4.0 International. Thinned out and shaded for this page.',
     'Statues: Three D Scans by Oliver Laric, prepared by Keijiro Takahashi.', 'Others: KayKit by Kay Lousberg, Quaternius and Kenney.'],
-    buttons: [['licence', 'Read the licence', () => window.open('https://creativecommons.org/licenses/by/4.0/', '_blank', 'noopener')], ['back', 'Back', closeSheet]] });
+    buttons: [['licence', 'The licence', 'https://creativecommons.org/licenses/by/4.0/'], ['back', 'Back', closeSheet]] });
 }
 function shareSheet() {
-  const s = SCREENS[current];
-  if (!s.loop) return s.share();
-  const { steps, bpm } = s.loop(), bars = steps / 16;
+  const { steps, bpm } = SCREENS[current].loop(), bars = steps / 16;
   openSheet({ title: 'Share it', lines: [`A video of exactly ${bars} bars at ${bpm} beats a minute, with sound. The end runs straight back into the start.`],
     buttons: [['video', 'Make the video', makeLoop], ['back', 'Back', closeSheet]] });
 }
@@ -778,15 +785,16 @@ function makeGif(frames, w, h, k, colours, delay) {
   function layout() {
     const wide = isWide(), h = H - BAR;
     if (wide) {
-      const s = Math.min(h - 26, Math.floor(W * .5));
+      // side by side: the ink never covers the model
+      const inkW = W < 420 ? 148 : 164, x = W < 420 ? 6 : 14, tall = h - 28, w = Math.min(W - 50 - inkW - 8 - x, tall + 46);
       wins = [
-        { id: 'stone', title: 'Object', x: 14, y: 21, w: s + 8, h: s - 1 },
-        { id: 'ink', title: 'Ink', x: W - 214, y: 24, w: 164, h: 92 }];
+        { id: 'stone', title: 'Object', x, y: 21, w, h: tall },
+        { id: 'ink', title: 'Ink', x: Math.min(W - 50 - inkW, x + w + 24), y: 24, w: inkW, h: 92 }];
     } else {
-      const inkH = 90, top = h - inkH - 46;
+      const inkH = h < 270 ? 84 : 90, top = h - inkH - (h < 270 ? 42 : 46);
       const x = Math.max(6, (W - 230) / 2 | 0), w = Math.min(W - 12, 230);
       wins = [
-        { id: 'stone', title: 'Object', x, y: 20, w: w - 8, h: Math.max(90, top - 12) },
+        { id: 'stone', title: 'Object', x, y: 20, w: w - 8, h: Math.max(90, top - 21) },
         { id: 'ink', title: 'Ink', x: x + w - 164, y: top + 2, w: 164, h: inkH }];
     }
   }
@@ -847,17 +855,22 @@ function makeGif(frames, w, h, k, colours, delay) {
     const cy = y + 17, ch = h - 18;
     clip = [x + 1, cy, x + ww - 1, y + h - 1];
     if (w.id === 'stone') {
-      const m = Library.get(st.model), foot = 25;
-      if (m) Mesh.draw(m, pose(m, phase), x + 1, cy, ww - 2, ch, { ...looks(), rise: foot / 2 });
+      const m = Library.get(st.model), side = 54, room = ww - side - 1;
+      if (m) Mesh.draw(m, pose(m, phase), x + 1, cy, room, ch, looks());
       else {
-        const top = cy + Math.max(0, ch - foot - 56) / 2 | 0;
-        rect(x + 1, cy, ww - 2, ch, 0); Library.picture(st.model, x + ww / 2 - 20 | 0, top, 1);
-        centre(m === false ? 'It would not come.' : 'Fetching it...', x, ww, top + 43, 1);
+        const top = cy + Math.max(0, ch - 56) / 2 | 0;
+        rect(x + 1, cy, room, ch, 0); Library.picture(st.model, x + room / 2 - 20 | 0, top, 1);
+        centre(m === false ? 'Not coming.' : 'Fetching...', x, room, top + 43, 1);
       }
-      const n = (ww - 14) / 3 | 0, y0 = y + h - 24, row = (id, label, i, fn, say) => { const c = { id, win: w, label: say, x: x + 5 + i * (n + 2), y: y0, w: n, h: 20, fn }; button(c, label); out.push(c); };
+      // the buttons stand beside the model, saving the biggest of them
+      const bx = x + ww - side, big = ch < 100 ? 29 : 36, bh = Math.min(22, (ch - big - 14) / 3 | 0);
+      rect(bx, cy, side - 1, ch, 0); rect(bx, cy, 1, ch, 1);
+      const row = (id, label, i, fn, say) => { const c = { id, win: w, label: say, x: bx + 4, y: cy + 4 + i * (bh + 2), w: side - 8, h: bh, fn }; button(c, label); out.push(c); };
       row('all', 'All ' + Library.list.length, 0, () => open('all'), 'See all the models');
-      row('move', st.move, 1, () => { const k = Object.keys(MOVES); st.move = k[(k.indexOf(st.move) + 1) % k.length]; phase = 0; save(); }, 'Motion: ' + st.move);
-      row('next', 'Next', 2, () => pick((st.model + 1) % Library.list.length), 'Next model');
+      row('move', st.move, 2, () => { const k = Object.keys(MOVES); st.move = k[(k.indexOf(st.move) + 1) % k.length]; phase = 0; save(); }, 'Motion: ' + st.move);
+      row('next', 'Next', 1, () => pick((st.model + 1) % Library.list.length), 'Next model');
+      const c = { id: 'gif', win: w, label: 'Save a GIF of this model', x: bx + 4, y: y + h - big - 5, w: side - 8, h: big, fn: () => { const m = Library.get(st.model); if (m) gif(m); } }, on = m && !pressed('gif');
+      rect(c.x, c.y, c.w, c.h, on ? 1 : 0); frame(c.x, c.y, c.w, c.h, 1); centre('Save', c.x, c.w, c.y + big / 2 - 11 | 0, on ? 0 : 1); centre('GIF', c.x, c.w, c.y + big / 2 + 2 | 0, on ? 0 : 1); out.push(c);
     }
     if (w.id === 'all') {
       const s = shelf(w), g = Library.groups[group], from = g.from + page * s.n, pages = Math.ceil(g.n / s.n);
@@ -946,17 +959,11 @@ function makeGif(frames, w, h, k, colours, delay) {
       });
       for (const w of wins) drawWindow(w, out, t);
       rect(0, 0, W, 16, 1); text('One ink', 6, 2, 0, 'black'); if (isWide()) text(st.hex, 74, 3, 0);
-      const sh = { id: 'share', label: 'Share', x: W / 2 - 22 | 0, y: 0, w: 48, h: 20, fn: shareSheet }, dn = pressed('share');
-      rect(sh.x, 2, sh.w, 13, dn ? 1 : 0); frame(sh.x, 2, sh.w, 13, 0); centre('Share', sh.x, sh.w, 3, dn ? 0 : 1); out.push(sh);
       const now = new Date(), c = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/[^\x20-\x7e]/g, ' ');
       text(c, W - textWidth(c) - 6, 3, 0);
       return out;
     },
     theme: () => ({ ink: 1, ground: 0, font: 'jersey', head: 'black' }),
-    share() {
-      const m = Library.get(st.model);
-      openSheet({ title: 'Share it', lines: [m ? `A GIF of the ${model().name.toLowerCase()} on its own, in the colour you made. It loops forever.` : 'The model is still on its way.'], buttons: [...(m ? [['gif', 'Make the GIF', () => gif(m)]] : []), ['back', 'Back', closeSheet]] });
-    },
     tabs: () => tabs(1, 0)
   };
 }
