@@ -588,7 +588,7 @@ function others() {
 function shareSheet() {
   const { steps, bpm } = SCREENS[current].loop(), bars = steps / 16;
   openSheet({ title: 'Share it', lines: [`A video of exactly ${bars} bars at ${bpm} beats a minute, with sound. The end runs straight back into the start.`],
-    buttons: [['video', 'Make the video', makeLoop], ['back', 'Back', closeSheet]] });
+    buttons: [['video', 'Make the video', makeLoop], signKey(shareSheet), ['back', 'Back', closeSheet]] });
 }
 // a card that counts up while something is being made. Its button calls the whole thing off.
 let job = null;
@@ -609,19 +609,27 @@ function drawFilm(...at) {
   for (let i = 0; i < filmBuf.length; i++) filmImg32[i] = LUT[filmBuf[i]];
   small2d.putImageData(filmImg, 0, 0); film2d.imageSmoothingEnabled = false; film2d.drawImage(small, 0, 0, FILM * 6, FILM * 6);
 }
-function credit(ink, ground, font) { const s = 'dithervoid.art', w = textWidth(s, font); rect((FILM - w) / 2 - 5, FILM - 17, w + 9, 15, ground); centre(s, 0, FILM, FILM - 14, ink, font); }
+// the name in the corner: as small as letters go, in a dimmed ink, and only while people leave it on
+const SMALL = { d: ['..#', '..#', '.##', '#.#', '.##'], i: ['#', '.', '#', '#', '#'], t: ['#.', '##', '#.', '#.', '.#'], h: ['#..', '#..', '##.', '#.#', '#.#'], e: ['...', '.#.', '###', '#..', '.##'], r: ['..', '##', '#.', '#.', '#.'], v: ['...', '#.#', '#.#', '#.#', '.#.'], o: ['...', '.#.', '#.#', '#.#', '.#.'] };
+const signed = () => Saved.get('sign', 1);
+function sign(w, h, c) {
+  if (!signed()) return; let x = w - 38;
+  for (const l of 'dithervoid') { SMALL[l].forEach((r, y) => [...r].forEach((b, k) => { if (b === '#') px(x + k, h - 10 + y, c); })); x += SMALL[l][0].length + 1; }
+}
+// the switch for it. `then` shows the card again, or makes the thing again
+const signKey = then => ['sign', signed() ? 'Signed: on' : 'Signed: off', () => { Saved.set('sign', signed() ? 0 : 1); then(); }];
 
 const plays = blob => new Promise(done => {
   const v = document.createElement('video'), url = URL.createObjectURL(blob), end = ok => { URL.revokeObjectURL(url); clearTimeout(t); done(ok); }, t = setTimeout(() => end(false), 3000);
   v.muted = true; v.preload = 'auto'; v.onloadeddata = () => end(isFinite(v.duration) && v.duration > .2); v.onerror = () => end(false); v.src = url;
 });
-function hand(file, title, line) {
+function hand(file, title, line, extra) {
   const phone = matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] });
   const save = async () => {
     if (phone) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     const a = document.createElement('a'), url = URL.createObjectURL(file); a.href = url; a.download = file.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
   };
-  openSheet({ title, lines: [line], file, buttons: [['save', phone ? 'Save or post it' : 'Download', save], ['back', 'Back', closeSheet]] });
+  openSheet({ title, lines: [line], file, buttons: [['save', phone ? 'Save or post it' : 'Download', save], ...(extra ? [extra] : []), ['back', 'Back', closeSheet]] });
 }
 </script>
 <script>
@@ -731,14 +739,14 @@ async function makeLoop() {
 }
 </script>
 <script>
-// A two colour GIF that repeats forever. frames: arrays of 0 and 1, each dot drawn `k` pixels wide.
+// A four colour GIF that repeats forever. frames: arrays of 0 to 3, each dot drawn `k` pixels wide.
 function makeGif(frames, w, h, k, colours, delay) {
   let out = new Uint8Array(1 << 20), n = 0;
   const put = (...v) => { if (n + v.length > out.length) { const o = new Uint8Array(out.length * 2); o.set(out); out = o; } for (const b of v) out[n++] = b; };
   const word = v => put(v & 255, v >> 8), W2 = w * k, H2 = h * k;
-  put(...'GIF89a'.split('').map(c => c.charCodeAt())); word(W2); word(H2); put(0x80, 0, 0, ...colours.flat());
+  put(...'GIF89a'.split('').map(c => c.charCodeAt())); word(W2); word(H2); put(0x81, 0, 0, ...colours.flat());
   put(0x21, 0xff, 11, ...'NETSCAPE2.0'.split('').map(c => c.charCodeAt()), 3, 1, 0, 0, 0);
-  const next = new Int16Array(4096 * 2);
+  const next = new Int16Array(4096 * 4);
   for (const f of frames) {
     put(0x21, 0xf9, 4, 4); word(delay); put(0, 0, 0x2c); word(0); word(0); word(W2); word(H2); put(0, 2);
     let bits = 0, have = 0, size = 3, top = 5, code = -1; const block = new Uint8Array(255); let b = 0;
@@ -747,9 +755,9 @@ function makeGif(frames, w, h, k, colours, delay) {
     next.fill(0); emit(4);
     for (let y = 0; y < h; y++) for (let r = 0; r < k; r++) for (let x = 0; x < w; x++) for (let q = 0, v = f[y * w + x]; q < k; q++) {
       if (code < 0) { code = v; continue; }
-      const to = next[code * 2 + v]; if (to) { code = to; continue; }
+      const to = next[code * 4 + v]; if (to) { code = to; continue; }
       emit(code);
-      if (top < 4095) { next[code * 2 + v] = ++top; if (top === 1 << size) size++; } else { emit(4); next.fill(0); top = 5; size = 3; }
+      if (top < 4095) { next[code * 4 + v] = ++top; if (top === 1 << size) size++; } else { emit(4); next.fill(0); top = 5; size = 3; }
       code = v;
     }
     emit(code); emit(5); if (have) { block[b++] = bits & 255; } flush(); put(0);
@@ -948,14 +956,14 @@ function makeGif(frames, w, h, k, colours, delay) {
 
   // the model alone, one full motion, nothing else but a small signature
   async function gif(m) {
-    const S = 240, k = 4, mine = startJob('Making it', model().name), frames = [], rgb = i => [LUT[i] & 255, LUT[i] >> 8 & 255, LUT[i] >> 16 & 255], colours = [rgb(0), rgb(1)];
+    const S = 240, k = 4, mine = startJob('Making it', model().name), frames = [], rgb = i => [LUT[i] & 255, LUT[i] >> 8 & 255, LUT[i] >> 16 & 255], ink = rgb(looks().lit), paper = rgb(looks().dark), colours = [rgb(0), rgb(1), ink.map((v, i) => Math.round(v * .5 + paper[i] * .5)), [0, 0, 0]];
     for (let i = 0; i < FRAMES; i++) {
       const f = new Uint8Array(S * S), hold = [W, H, buf, clip]; W = H = S; buf = f; clip = null;
-      try { Mesh.draw(m, pose(m, i / FRAMES), 0, 0, S, S - 10, { ...looks(), floor: false }); text('dithervoid.art', S - textWidth('dithervoid.art') - 5, S - 13, 1); } finally { [W, H, buf, clip] = hold; }
+      try { Mesh.draw(m, pose(m, i / FRAMES), 0, 0, S, S, { ...looks(), floor: false }); sign(S, S, 2); } finally { [W, H, buf, clip] = hold; }
       frames.push(f); if (i % 4 === 3) { mine.at((i + 1) / FRAMES * .7); await mine.breath(); if (mine.off) return; }
     }
     const data = makeGif(frames, S, S, k, colours, DELAY); if (mine.off) return;
-    hand(new File([data], model().name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-dithervoid.gif', { type: 'image/gif' }), 'Your GIF', 'Square, and it loops forever.');
+    hand(new File([data], model().name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-dithervoid.gif', { type: 'image/gif' }), 'Your GIF', 'Square, and it loops forever.', signKey(() => gif(m)));
   }
 
   // topmost window under the finger: controls inside it win, its title bar drags it
@@ -1180,8 +1188,8 @@ function makeGif(frames, w, h, k, colours, delay) {
     film(t, T, steps) {
       const len = T / steps, now = Math.min(steps - 1, t / len | 0); let lit = 0;
       for (let k = 0; k < 16; k++) { const v = st.on[(now - k + 16) % 16]; if (v) { lit = (v === 2 ? 1 : .55) * Math.exp(-6 * (t - (now - k) * len)); break; } }
-      const keep = face; face = { r: 72, x: 90, y: 77 };
-      drawRoom(st.drums ? t - (now - now % 4) * len : 9, H); drawFace(t, now, lit, T); face = keep; credit(Y, K, 'jersey');
+      const keep = face; face = { r: 72, x: 90, y: 80 };
+      drawRoom(st.drums ? t - (now - now % 4) * len : 9, H); drawFace(t, now, lit, T); face = keep; sign(W, H, GR);
     },
     tabs: () => tabs(Y, K)
   };
@@ -1394,9 +1402,9 @@ function makeGif(frames, w, h, k, colours, delay) {
     loop: () => ({ steps: 128, bpm: 84 + st.fast, build }),
     film(t, T, steps) {
       const keep = [spec, jaw, tongue, form, loops, col, bite], len = T / steps, now = Math.min(steps - 1, t / len | 0);
-      spec = { x: 0, y: 0, cell: 2, tall: 2 }; jaw = { x: 5, y: 97, w: 170, h: 63 }; tongue = filmTongue; col = Math.floor(now % 32 / 32 * COLS); appear(t / T, now);
+      spec = { x: 0, y: 0, cell: 2, tall: 2 }; jaw = { x: 5, y: 99, w: 170, h: 70 }; tongue = filmTongue; col = Math.floor(now % 32 / 32 * COLS); appear(t / T, now);
       bite = Float32Array.from({ length: 16 }, (_, i) => { const k = (now - i + 160) % 16; return st.teeth[i] ? Math.exp(-14 * (t - (now - k) * len)) : 0; });
-      rect(0, 0, W, H, K); drawSpec(true); drawMouth(t, now); filmTongue = tongue; credit(BONE, K, 'vt'); [spec, jaw, tongue, form, loops, col, bite] = keep;
+      rect(0, 0, W, H, K); drawSpec(true); drawMouth(t, now); filmTongue = tongue; sign(W, H, G2); [spec, jaw, tongue, form, loops, col, bite] = keep;
     },
     keep: () => { const k = [form, loops]; return () => { [form, loops] = k; }; },
     tabs: () => tabs(BONE, K, 'vt')
