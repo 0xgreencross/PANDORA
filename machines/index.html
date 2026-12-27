@@ -2,12 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>THE DEAD DAYS // DITHERVOID</title>
+<title>The dead days: pixel art GIF maker and two synths</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark"><meta name="theme-color" content="#040406">
-<meta name="description" content="Nothing happens between Christmas and New Year. Three machines to pass the time: make something, save it, send it to someone.">
-<meta property="og:type" content="website"><meta property="og:title" content="The dead days"><meta property="og:description" content="Nothing happens between Christmas and New Year. Three machines to pass the time.">
-<meta property="og:image" content="https://dithervoid.art/machines/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://dithervoid.art/machines/og.png">
+<meta name="description" content="Turn 836 3D models into looping pixel art GIFs, drag a melting smiley to play acid, or drum on sixteen teeth. Free, in your browser, nothing to install.">
+<link rel="canonical" href="https://dithervoid.art/machines/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="DITHERVOID"><meta property="og:locale" content="en_US"><meta property="og:url" content="https://dithervoid.art/machines/">
+<meta property="og:title" content="The dead days: three pixel art machines to play with"><meta property="og:description" content="Turn 836 3D models into looping pixel art GIFs, drag a melting smiley to play acid, or drum on sixteen teeth. Free, in your browser, nothing to install.">
+<meta property="og:image" content="https://dithervoid.art/machines/og-836.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Pixel art in three panels: an orange skull, a melting yellow smiley with spiral eyes, and a grinning face above a mouth with missing teeth.">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@greencrosslive"><meta name="twitter:creator" content="@greencrosslive"><meta name="twitter:title" content="The dead days: three pixel art machines to play with"><meta name="twitter:description" content="Turn 836 3D models into looping pixel art GIFs, drag a melting smiley to play acid, or drum on sixteen teeth. Free, in your browser, nothing to install."><meta name="twitter:image" content="https://dithervoid.art/machines/og-836.png"><meta name="twitter:image:alt" content="Pixel art in three panels: an orange skull, a melting yellow smiley with spiral eyes, and a grinning face above a mouth with missing teeth.">
+<meta name="apple-mobile-web-app-title" content="The dead days"><link rel="apple-touch-icon" href="/icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"The dead days","alternateName":"Three machines","url":"https://dithervoid.art/machines/","image":"https://dithervoid.art/machines/og-836.png","description":"Turn 836 3D models into looping pixel art GIFs, drag a melting smiley to play acid, or drum on sixteen teeth. Free, in your browser, nothing to install.","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"A current browser with JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"inLanguage":"en","datePublished":"2026-12-27","featureList":["836 3D models in 23 groups, drawn in one ink of any colour","Saves a looping pixel art GIF of any model","An acid synth played by dragging a smiley's mouth","A drum machine with sixteen teeth and a picture that plays","Saves a square video with sound that loops on the beat"],"creator":{"@type":"Person","name":"GREENCROSS","url":"https://dithervoid.art/"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 fill=%22%23020302%22/%3E%3Crect x=%229%22 y=%229%22 width=%2214%22 height=%2214%22 fill=%22%23c8ff3a%22/%3E%3C/svg%3E">
 <style>
 :root{color-scheme:dark}
@@ -23,7 +28,15 @@ html,body{margin:0;height:100%;background:#040406;overflow:hidden;overscroll-beh
 </head>
 <body>
 <!-- Anatomical models: BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/), simplified and shaded. Statues: Three D Scans, Oliver Laric (threedscans.com), prepared by Keijiro Takahashi. Spacecraft, asteroids, supernovas and craters: NASA 3D Resources (github.com/nasa/NASA-3D-Resources), free and without copyright; NASA does not endorse this page. Letters: outlines of UnifrakturCook, Copyright (c) 2010 j. 'mach' wust, SIL Open Font License 1.1. Some signs: outlines of DejaVu Sans. Other models, CC0: KayKit by Kay Lousberg, Quaternius, Kenney. Everything else is drawn by code. -->
-<h1 style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden">The dead days: three machines to pass the time</h1>
+<main style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden">
+<h1>The dead days: three pixel art machines to play with</h1>
+<p>Free toys by GREENCROSS for the days between Christmas and New Year. They run in your browser on a phone or a computer, with nothing to install.</p>
+<h2>One ink</h2><p>A tiny one colour desktop. Choose one of 836 3D models in 23 groups: skulls, bones, muscles, organs, statues, graveyards, dungeons, beasts, blackletter letters, signs, spacecraft, supernovas, plankton, shells, crystals, machines, places, knots, solids, fractals and more. Change the ink and save a looping pixel art GIF.</p>
+<h2>Acid</h2><p>A melting smiley that is an acid synth. Drag its mouth to change the bassline, then save a square video with sound that loops on the beat.</p>
+<h2>xgrn_4</h2><p>A drum machine with sixteen teeth. Pull or crack them to change the drums, and draw in the static to hear the picture.</p>
+<p><a href="/" tabindex="-1">The art of DITHERVOID</a></p>
+</main>
+<noscript><p style="color:#ff531f;font:18px monospace;padding:20px">The machines need JavaScript. Turn it on and load the page again.</p></noscript>
 <canvas id="screen" aria-hidden="true"></canvas>
 <canvas id="film" aria-hidden="true"></canvas>
 <div id="controls"></div>
