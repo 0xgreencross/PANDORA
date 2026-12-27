@@ -102,3 +102,4 @@ Engine: **EIDOLON E9.2 CHIMERA**.
     infra/              backend: Supabase schemas + the signed-action edge function
 
 Everything the project is, in one tree. Clone it and you hold the whole organism.
+
