@@ -471,11 +471,12 @@ body[data-nav=compact] #nx3-go{height:calc(var(--rh)*3)!important;grid-template-
 body[data-nav=compact] #nx3-act{top:calc(var(--b1) + var(--rh)*3)!important;grid-template-columns:repeat(5,1fr)!important}
 body[data-nav=compact] #nx3-go .nx3-b{grid-column:span 1!important;padding:0!important;text-align:center}
 /* the two page links: a second row under the panel buttons, three cells each */
-body[data-mode=desk] #nx3-go .nx3-b.nx3-lk,body:not([data-mode=desk]) #nx3-go .nx3-b.nx3-lk{grid-column:span 3!important;text-align:center;text-decoration:none;padding:0!important;display:block;overflow:hidden}
+body[data-mode=desk] #nx3-go .nx3-b.nx3-lk,body:not([data-mode=desk]) #nx3-go .nx3-b.nx3-lk{grid-column:span 2!important;text-align:center;text-decoration:none;padding:0!important;display:block;overflow:hidden}
 body[data-mode=desk] #nx3-go .nx3-b.nx3-lk{height:var(--rh)}
 body[data-nav=compact] #nx3-go .nx3-b.nx3-lk{height:var(--rh)!important;line-height:var(--rh)!important}
-body[data-mode=desk] #nx3-go a.nx3-lk[href="/collection/"]{grid-column:1/4!important}
-body[data-mode=desk] #nx3-go a.nx3-lk[href="/collectors/"]{grid-column:4/7!important}
+body[data-mode=desk] #nx3-go a.nx3-lk[href="/collection/"]{grid-column:1/3!important}
+body[data-mode=desk] #nx3-go a.nx3-lk[href="/collectors/"]{grid-column:3/5!important}
+body[data-mode=desk] #nx3-go a.nx3-lk[href="/machines/"]{grid-column:5/7!important}
 #nx3-go a.nx3-lk{background:var(--d)}
 /* phones, roomy layout: the action row gets cells sized to their text, so PREV and NEXT are no longer cut */
 body:not([data-mode=desk]):not([data-nav=compact]) #nx3-act{grid-template-columns:1fr 1fr 1.25fr 1.25fr 2fr!important}
@@ -577,8 +578,8 @@ body[data-mode=desk] .nx3-pan.nx3-on{padding-left:0!important;padding-right:var(
 #nx3-recent .nx3-tiles>.nx3-tile:not(#z#z) img{width:100%!important;height:auto!important;aspect-ratio:1/1}
 </style></head>
 <body>
-<header class="top"><div class="bar"><a class="brand" href="/">DITHERVOID // STORMGLASS</a><span class="chip" id="nx-chip"><b id="nx-pre">[..]</b> <span id="state">READING THE CHAIN</span></span><nav><a href="/" aria-current="page">STORMGLASS</a><a href="/engines/">ENGINES</a><a href="/pandora/">PANDORA</a><a href="/collection/">COLLECTION</a><a href="/collectors/">COLLECTORS</a></nav><button id="wallet" class="act">CONNECT</button></div></header>
-<button class="nx-chain" id="nx-chainBar" hidden>YOUR WALLET IS ON ANOTHER NETWORK · SWITCH TO ETHEREUM</button><nav class="nx-strip" aria-label="Site"><a href="/" aria-current="page">STORMGLASS</a><a href="/engines/">ENGINES</a><a href="/pandora/">PANDORA</a><a href="/collection/">COLLECTION</a><a href="/collectors/">COLLECTORS</a><a href="#nx-manual">THE MANUAL</a><a href="#nx-board">SEATS</a><a href="#ledger">THE LEDGER</a></nav>
+<header class="top"><div class="bar"><a class="brand" href="/">DITHERVOID // STORMGLASS</a><span class="chip" id="nx-chip"><b id="nx-pre">[..]</b> <span id="state">READING THE CHAIN</span></span><nav><a href="/" aria-current="page">STORMGLASS</a><a href="/engines/">ENGINES</a><a href="/pandora/">PANDORA</a><a href="/collection/">COLLECTION</a><a href="/collectors/">COLLECTORS</a><a href="/machines/">MACHINES</a></nav><button id="wallet" class="act">CONNECT</button></div></header>
+<button class="nx-chain" id="nx-chainBar" hidden>YOUR WALLET IS ON ANOTHER NETWORK · SWITCH TO ETHEREUM</button><nav class="nx-strip" aria-label="Site"><a href="/" aria-current="page">STORMGLASS</a><a href="/engines/">ENGINES</a><a href="/pandora/">PANDORA</a><a href="/collection/">COLLECTION</a><a href="/collectors/">COLLECTORS</a><a href="/machines/">MACHINES</a><a href="#nx-manual">THE MANUAL</a><a href="#nx-board">SEATS</a><a href="#ledger">THE LEDGER</a></nav>
 <main class="hero" id="top">
   <div class="nx-stage"><div id="plateBox"><img id="plateImg" class="back" alt="the plate" aria-hidden="true"><iframe id="plate" class="back" title="the plate" aria-hidden="true" tabindex="-1"></iframe><iframe id="plateB" class="back" title="the plate" aria-hidden="true" tabindex="-1"></iframe><div id="plateTag" data-pre="">STANDBY</div></div><p class="nx-pcap" id="nx-pcap">Reading the sale from Ethereum…</p></div>
   <div class="nx-col">
@@ -787,8 +788,10 @@ body[data-mode=desk] .nx3-pan.nx3-on{padding-left:0!important;padding-right:var(
   <h2 class="nx-t"><b>THE ENGINES</b></h2>
     <p>STORMGLASS grew out of PANDORA, an earlier GREENCROSS project: a generator that makes animated loops anyone can save or mint. Every version of both programs is kept in the archive and still runs as it did on the day it was made.</p>
     <div class="row" style="flex-wrap:wrap;gap:10px"><a href="/engines/"><button class="prime">EXPLORE THE ENGINES</button></a><a href="/pandora/"><button>OPEN PANDORA</button></a></div>
+    <p>THE MACHINES are three small pixel art instruments for the dead days between Christmas and New Year. One holds 836 3D models and saves a loop as a GIF. The other two make music and save it as a video.</p>
+    <div class="row" style="flex-wrap:wrap;gap:10px"><a href="/machines/"><button>OPEN THE MACHINES</button></a></div>
 </section>
-<footer class="site"><div class="wrap"><nav><a href="/">STORMGLASS</a><a href="/engines/">ENGINES</a><a href="/pandora/">PANDORA</a><a href="/collection/">COLLECTION</a><a href="/collectors/">COLLECTORS</a><a href="/pandora/gardens.html">GARDENS</a><a href="/pandora/showcase.html">SHOWCASE</a><a href="/pandora/sealed.html">THE SEALED</a><a href="/glass/?seed=424242">THE GLASS</a><a href="https://github.com/0xgreencross/PANDORA" target="_blank" rel="noopener">SOURCE ↗</a></nav><div class="note" style="margin-top:10px">An art project by GREENCROSS. CC0.</div></div></footer>
+<footer class="site"><div class="wrap"><nav><a href="/">STORMGLASS</a><a href="/engines/">ENGINES</a><a href="/pandora/">PANDORA</a><a href="/collection/">COLLECTION</a><a href="/collectors/">COLLECTORS</a><a href="/machines/">MACHINES</a><a href="/pandora/gardens.html">GARDENS</a><a href="/pandora/showcase.html">SHOWCASE</a><a href="/pandora/sealed.html">THE SEALED</a><a href="/glass/?seed=424242">THE GLASS</a><a href="https://github.com/0xgreencross/PANDORA" target="_blank" rel="noopener">SOURCE ↗</a></nav><div class="note" style="margin-top:10px">An art project by GREENCROSS. CC0.</div></div></footer>
 
 <iframe id="work" title="worker" aria-hidden="true"></iframe>
 <div id="toast" role="status"></div>
@@ -2333,7 +2336,7 @@ function paintFrame(){
  const wide=G.cols>60;
  const opts=[['SKY','SGP020'],['PRICE','SGP030'],['SEATS','SGP040'],['LEDGER','SGP050'],['MANUAL','SGP060'],['PLATE','SGP010']];
  const grpCur=P[cur]&&P[cur].grp?GROUPS[P[cur].grp][0]:cur;
- const gh=opts.map(x=>'<button class="nx3-b'+((grpCur===x[1]||(x[1]==='SGP060'&&/^SGP06/.test(cur)))?' nx3-p':'')+'" data-go="'+x[1]+'">'+x[0]+'</button>').join('')+'<a class="nx3-b nx3-lk" href="/collection/">COLLECTION</a><a class="nx3-b nx3-lk" href="/collectors/">COLLECTORS</a>';
+ const gh=opts.map(x=>'<button class="nx3-b'+((grpCur===x[1]||(x[1]==='SGP060'&&/^SGP06/.test(cur)))?' nx3-p':'')+'" data-go="'+x[1]+'">'+x[0]+'</button>').join('')+'<a class="nx3-b nx3-lk" href="/collection/">COLLECTION</a><a class="nx3-b nx3-lk" href="/collectors/">COLLECTORS</a><a class="nx3-b nx3-lk" href="/machines/">MACHINES</a>';
  const go=$('nx3-go'); if(go.dataset.h!==gh){ go.innerHTML=gh; go.dataset.h=gh; }
  const m=pages(), grp=P[cur]&&P[cur].grp&&GROUPS[P[cur].grp], gi=grp?grp.indexOf(cur):0;
  const canPrev=pg>0||gi>0, canNext=pg<m-1||(grp&&gi<grp.length-1);
